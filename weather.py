@@ -1,10 +1,8 @@
-
 import requests
 
 
 def get_weather(location="Toronto"):
-
-    # Find the city's coordinates
+    # Find city coordinates
     geocoding_url = "https://geocoding-api.open-meteo.com/v1/search"
 
     geocoding_params = {
@@ -33,8 +31,8 @@ def get_weather(location="Toronto"):
     city_name = city["name"]
     country = city.get("country", "")
 
-    # Get the weather
-    url = "https://api.open-meteo.com/v1/forecast"
+    # Get weather
+    weather_url = "https://api.open-meteo.com/v1/forecast"
 
     params = {
         "latitude": latitude,
@@ -52,14 +50,15 @@ def get_weather(location="Toronto"):
         "timezone": "auto"
     }
 
-    response = requests.get(url, params=params, timeout=15)
+    response = requests.get(
+        weather_url,
+        params=params,
+        timeout=15
+    )
     response.raise_for_status()
 
     data = response.json()
     current = data["current"]
-
-    # Weather condition information
-    weather_code = current["weather_code"]
 
     weather_conditions = {
         0: ("☀️", "Clear sky"),
@@ -92,12 +91,13 @@ def get_weather(location="Toronto"):
         99: ("⛈️", "Severe thunderstorm with hail")
     }
 
+    weather_code = current["weather_code"]
+
     emoji, condition = weather_conditions.get(
         weather_code,
         ("🌡️", "Unknown conditions")
     )
 
-    # Dynamic precipitation display
     snowfall = current["snowfall"]
     rain = current["rain"]
     precipitation = current["precipitation"]
@@ -105,17 +105,11 @@ def get_weather(location="Toronto"):
     snow_codes = [71, 73, 75, 77, 85, 86]
 
     if weather_code in snow_codes or snowfall > 0:
-        precipitation_message = (
-            f"❄️ Snowfall: {snowfall} cm"
-        )
+        precipitation_message = f"❄️ Snowfall: {snowfall} cm"
     elif rain > 0:
-        precipitation_message = (
-            f"🌧️ Rain: {rain} mm"
-        )
+        precipitation_message = f"🌧️ Rain: {rain} mm"
     else:
-        precipitation_message = (
-            f"💧 Precipitation: {precipitation} mm"
-        )
+        precipitation_message = f"💧 Precipitation: {precipitation} mm"
 
     return (
         f"{emoji} **Weather in {city_name}, {country}**\n\n"
